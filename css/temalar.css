@@ -1,0 +1,60 @@
+/* 10 tema. Yeni tema için bir bloğu kopyala, adını js/uygulama.js içindeki TEMALAR listesine ekle. */
+:root, [data-tema=iznik] {
+  --zemin:#EAF3F7; --levha:#FFFFFF; --murekkep:#0F2460; --soluk:#4B5C88; --cizgi:#B4C9DC;
+  --ana:#16388F; --ana-ust:#FFFFFF; --iki:#0B7C80; --dogru:#0A6E5C; --dogru-ust:#FFFFFF; --yanlis:#BE2F1B; --yanlis-ust:#FFFFFF;
+  --flap:#16388F; --flap-ust:#FFFFFF; --r:4px; --kalin:2px; --baslik:'Bricolage'; --agir:700; --olcek:1;
+  --desen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' fill='none' stroke='%2316388F' stroke-opacity='.13' stroke-width='1.5'%3E%3Cpath d='M48 12l10 14 17-5-5 17 14 10-14 10 5 17-17-5-10 14-10-14-17 5 5-17-14-10 14-10-5-17 17 5zM48 34l14 14-14 14-14-14zM0 0l21 21M96 0L75 21M0 96l21-21M96 96L75 75M48 0v12M48 84v12M0 48h12M84 48h12'/%3E%3C/svg%3E");
+}
+[data-tema=stadyum] {
+  --zemin:#0C3B2A; --levha:#124D38; --murekkep:#F4FBF3; --soluk:#B9D6C6; --cizgi:#3B7A60;
+  --ana:#F6D743; --ana-ust:#1B2A10; --iki:#8FE0B4; --dogru:#F6D743; --dogru-ust:#1B2A10; --yanlis:#F2674F; --yanlis-ust:#2A0A04;
+  --flap:#071F16; --flap-ust:#F6D743; --r:2px; --kalin:2px; --baslik:'Shoulders'; --agir:800; --olcek:1.16;
+  --desen:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 9vw,transparent 9vw 18vw);
+}
+[data-tema=karatahta] {
+  --zemin:#2B3A36; --levha:#33453F; --murekkep:#F6F4E9; --soluk:#C6D0C6; --cizgi:#7A8E84;
+  --ana:#FFE58A; --ana-ust:#2B3A36; --iki:#F7B6C2; --dogru:#A9E5A0; --dogru-ust:#16301A; --yanlis:#FF9E8F; --yanlis-ust:#3D110A;
+  --flap:#1E2A27; --flap-ust:#F6F4E9; --r:14px 5px 16px 6px; --kalin:2px; --baslik:'Patrick'; --agir:400; --olcek:1.12;
+  --desen:radial-gradient(60vw 34vw at 18% 22%,rgba(255,255,255,.06),transparent),radial-gradient(50vw 30vw at 82% 76%,rgba(255,255,255,.05),transparent);
+}
+[data-tema=defter] {
+  --zemin:#FBFCFF; --levha:#FFFFFF; --murekkep:#1D2B7A; --soluk:#55608F; --cizgi:#9FC0E6;
+  --ana:#1D2B7A; --ana-ust:#FFFFFF; --iki:#D3223F; --dogru:#1C7A3E; --dogru-ust:#FFFFFF; --yanlis:#D3223F; --yanlis-ust:#FFFFFF;
+  --flap:#FFF3A6; --flap-ust:#1D2B7A; --r:0px; --kalin:2px; --baslik:'Patrick'; --agir:400; --olcek:1.12;
+  --desen:linear-gradient(90deg,transparent 46px,#F2A3B0 46px 48px,transparent 48px),repeating-linear-gradient(0deg,transparent 0 31px,#D3E4F6 31px 32px);
+}
+[data-tema=gokyuzu] {
+  --zemin:#1A1F55; --levha:#262D70; --murekkep:#F3F2FF; --soluk:#BFC3EE; --cizgi:#535BA8;
+  --ana:#FFC65C; --ana-ust:#2A1E05; --iki:#8AD4F5; --dogru:#7DE0C0; --dogru-ust:#06291F; --yanlis:#FF8C9B; --yanlis-ust:#3B0610;
+  --flap:#0F1338; --flap-ust:#FFC65C; --r:16px; --kalin:1px; --baslik:'Sora'; --agir:700; --olcek:.92;
+  --desen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='300' fill='%23fff'%3E%3Ccircle cx='30' cy='40' r='1.6'/%3E%3Ccircle cx='120' cy='90' r='1'/%3E%3Ccircle cx='210' cy='30' r='1.3'/%3E%3Ccircle cx='300' cy='120' r='2'/%3E%3Ccircle cx='70' cy='190' r='1.2'/%3E%3Ccircle cx='180' cy='220' r='1.8'/%3E%3Ccircle cx='270' cy='260' r='1.1'/%3E%3Ccircle cx='20' cy='270' r='1.4'/%3E%3Cpath d='M210 30l90 90-120 100' fill='none' stroke='%23fff' stroke-opacity='.12'/%3E%3C/svg%3E");
+}
+[data-tema=piksel] {
+  --zemin:#D9D2F4; --levha:#FFFDF5; --murekkep:#241646; --soluk:#5A4A85; --cizgi:#241646;
+  --ana:#C21F6B; --ana-ust:#FFFFFF; --iki:#2A55C7; --dogru:#14713F; --dogru-ust:#FFFFFF; --yanlis:#C21F2F; --yanlis-ust:#FFFFFF;
+  --flap:#241646; --flap-ust:#7CF5C2; --r:0px; --kalin:4px; --baslik:'Pixelify'; --agir:600; --olcek:1;
+  --desen:conic-gradient(from 90deg at 50% 50%,rgba(36,22,70,.055) 25%,transparent 0 50%,rgba(36,22,70,.055) 0 75%,transparent 0) 0 0/48px 48px;
+}
+[data-tema=kilim] {
+  --zemin:#7A1F2B; --levha:#FFF6DF; --murekkep:#3A1216; --soluk:#7B4A3C; --cizgi:#D9A441;
+  --ana:#9B2233; --ana-ust:#FFF6DF; --iki:#1F5F6B; --dogru:#1F5F6B; --dogru-ust:#FFF6DF; --yanlis:#B8420F; --yanlis-ust:#FFFFFF;
+  --flap:#3A1216; --flap-ust:#F2BE55; --r:0px; --kalin:3px; --baslik:'Zilla'; --agir:700; --olcek:.98; --zemin-ust:#FFF1CC;
+  --desen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M36 6l12 12-12 12-12-12zM36 42l12 12-12 12-12-12zM0 24l12 12L0 48zM72 24L60 36l12 12z' fill='%23D9A441' fill-opacity='.2'/%3E%3Cpath d='M36 13l5 5-5 5-5-5zM36 49l5 5-5 5-5-5z' fill='%231F5F6B' fill-opacity='.55'/%3E%3C/svg%3E");
+}
+[data-tema=cumhuriyet] {
+  --zemin:#FFFFFF; --levha:#FFFFFF; --murekkep:#2B0A0D; --soluk:#72464A; --cizgi:#E7A9AE;
+  --ana:#C8102E; --ana-ust:#FFFFFF; --iki:#2B0A0D; --dogru:#1D6B45; --dogru-ust:#FFFFFF; --yanlis:#2B0A0D; --yanlis-ust:#FFFFFF;
+  --flap:#C8102E; --flap-ust:#FFFFFF; --r:0px; --kalin:2px; --baslik:'Josefin'; --agir:700; --olcek:1;
+  --desen:repeating-conic-gradient(from 0deg at 50% 118%,rgba(200,16,46,.065) 0 5deg,transparent 5deg 10deg);
+}
+[data-tema=orman] {
+  --zemin:#DCE8C8; --levha:#F8FBEF; --murekkep:#1F3318; --soluk:#50653F; --cizgi:#A6BE85;
+  --ana:#2F6B2A; --ana-ust:#FFFFFF; --iki:#8A4B12; --dogru:#2F6B2A; --dogru-ust:#FFFFFF; --yanlis:#A83A1C; --yanlis-ust:#FFFFFF;
+  --flap:#4A2D14; --flap-ust:#F6E9C4; --r:18px; --kalin:2px; --baslik:'Bricolage'; --agir:700; --olcek:1;
+  --desen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='120' fill='%232F6B2A' fill-opacity='.09'%3E%3Cpath d='M20 60C20 30 40 14 62 12 62 40 48 60 20 60zM90 112c0-26 16-40 36-42 0 26-12 42-36 42z'/%3E%3C/svg%3E");
+}
+[data-tema=projeksiyon] {
+  --zemin:#FFFFFF; --levha:#FFFFFF; --murekkep:#000000; --soluk:#333333; --cizgi:#000000;
+  --ana:#000000; --ana-ust:#FFE600; --iki:#0033A0; --dogru:#005C2B; --dogru-ust:#FFFFFF; --yanlis:#B00000; --yanlis-ust:#FFFFFF;
+  --flap:#000000; --flap-ust:#FFE600; --r:0px; --kalin:4px; --baslik:'Figtree'; --agir:900; --olcek:1; --desen:none;
+}

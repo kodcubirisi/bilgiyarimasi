@@ -1,0 +1,37 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "odalar": {
+      "$kod": {
+        "sahip": {
+          ".read": "auth != null",
+          ".write": "auth != null && (!data.exists() || data.val() === auth.uid)",
+          ".validate": "newData.val() === auth.uid && $kod.matches(/^[0-9]{6}$/)"
+        },
+        "durum": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('odalar/' + $kod + '/sahip').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length < 900000"
+        },
+        "gelen": {
+          ".read": "auth != null && root.child('odalar/' + $kod + '/sahip').val() === auth.uid",
+          ".write": "auth != null && root.child('odalar/' + $kod + '/sahip').val() === auth.uid",
+          "$uid": {
+            "$tur": {
+              ".write": "auth != null && $uid === auth.uid && root.child('odalar/' + $kod + '/sahip').exists()",
+              ".validate": "newData.isString() && newData.val().length < 400 && ($tur === 'katil' || $tur === 'cevap')"
+            }
+          }
+        },
+        "ozel": {
+          ".write": "auth != null && root.child('odalar/' + $kod + '/sahip').val() === auth.uid",
+          "$uid": {
+            ".read": "auth != null && $uid === auth.uid",
+            ".validate": "newData.isString() && newData.val().length < 2000"
+          }
+        }
+      }
+    }
+  }
+}
