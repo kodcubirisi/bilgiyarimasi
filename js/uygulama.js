@@ -25,7 +25,7 @@ document.addEventListener('keydown', e => {
   if (pencereAcik() || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.repeat) return;
   if ($('.takimlar')) Tahta.tus(e); else if (document.body.classList.contains('canli')) Canli.tus(e);
 });
-window.addEventListener('beforeunload', e => { if (Canli.b && !['lobi', 'bitti'].includes(Canli.y?.evre)) e.preventDefault(); });
+window.addEventListener('beforeunload', e => { if (Canli.b && !['lobi', 'bitti', 'son'].includes(Canli.y?.evre)) e.preventDefault(); });
 window.addEventListener('hashchange', yonlendir);
 function yonlendir() { const m = /^#katil=(\d{6})(?:&b=([fpy]))?$/.exec(location.hash); if (m) Katilim.baslat(m[1], m[2] === 'f' && !window.FIREBASE_AYAR ? undefined : m[2]); return !!m; }
 

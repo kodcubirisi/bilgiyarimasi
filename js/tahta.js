@@ -5,14 +5,14 @@
 const Tahta = {
   y: null, z: null,
   kaydet() { if (!Duzen.acik) Depo.yaz('aktif', this.y); },
-  yeni(sinif, katilan) {
+  yeni(sinif, katilan, telefon) {
     const sorular = Depo.sorular(sinif), t = Depo.subeler(sinif).filter(x => !katilan || katilan.includes(x.id));
     if (!sorular.length) return bildir('Bu sınıfta soru yok. Önce Sorular bölümünden ekle.');
     if (!t.length) return bildir('Yarışacak sınıf yok. Önce Sınıflar bölümünden ekle.');
     const sirali = [...sorular.filter(q => !q.yedek), ...sorular.filter(q => q.yedek)];
     if (this.y) this.arsivle();
     this.y = { id: yeniId(), sinif, bas: Date.now(), sorular: sirali.map(q => ({ ...q, resim: q.resim })), takimlar: t, puan: {}, verilen: {}, i: 0, asama: 'gizli', gorunum: 'soru', cg: false, sg: false, kalan: sirali[0].sure, sayiyor: false, siklar: false, geri: [] };
-    this.kaydet(); this.ac();
+    if (telefon) this.y.gorunum = 'karekod'; this.kaydet(); this.ac(); if (telefon) Telefon.ac(telefon);
   },
   baslat() { this.y = Depo.oku('aktif'); if (this.y) { this.y.sayiyor = false; this.y.verilen = this.y.verilen || {}; this.y.gorunum = this.y.gorunum || 'soru'; } },
   soru() { return this.y.sorular[this.y.i]; },
@@ -24,10 +24,10 @@ const Tahta = {
   },
   kayit() {
     const y = this.y;
-    return { id: y.id, tur: 'tahta', sinif: y.sinif, tarih: y.bas, siralama: this.siralama(), tablo: puanTablosu(y.sorular, y.takimlar.map(t => ({ ad: t.ad, h: y.sorular.map(q => { const m = { d: 'Doğru', y: 'Yanlış' }[y.puan[t.id]?.[q.id]] || '', c = y.verilen[t.id]?.[q.id]; return m && c ? `${m} (${c})` : m || c || ''; }) }))) };
+    return { id: y.id, tur: 'tahta', sinif: y.sinif, tarih: y.bas, telefon: Telefon.kayit(), siralama: this.siralama(), tablo: puanTablosu(y.sorular, y.takimlar.map(t => ({ ad: t.ad, h: y.sorular.map(q => { const m = { d: 'Doğru', y: 'Yanlış' }[y.puan[t.id]?.[q.id]] || '', c = y.verilen[t.id]?.[q.id]; return m && c ? `${m} (${c})` : m || c || ''; }) }))) };
   },
-  puanVar() { return this.y && Object.values(this.y.puan).some(p => Object.keys(p).length); },
-  arsivle() { if (this.puanVar()) Depo.gecmiseEkle(this.kayit()); this.y = null; Depo.yaz('aktif', null); },
+  puanVar() { return this.y && (Object.values(this.y.puan).some(p => Object.keys(p).length) || (Telefon.y() && Canli.liste().some(o => Object.keys(o.c).length))); },
+  arsivle() { if (this.puanVar()) Depo.gecmiseEkle(this.kayit()); const c = Telefon.y(); this.y = null; Depo.yaz('aktif', null); if (c) Canli.kapat(true); },
 
   ac() {
     const y = this.y;
@@ -36,16 +36,18 @@ const Tahta = {
       <nav class="serit" aria-label="Sorular"></nav>
       <div class="araclar">
         <button class="kare" data-is="tGeri" id="tGeri" title="Son puanı geri al (Z)" aria-label="Son puanı geri al">${ikon('geri')}</button>
+        <button class="dugme kisa" data-is="tKarekod" id="tKarekod" title="Telefonla katılım">Karekod</button>
+        <button class="dugme kisa" data-is="tTelDur" id="tTelDur" hidden></button>
         <button class="dugme kisa" data-is="tPuanGoster" id="tPuanGoster" title="Alttaki sınıf puanları (G)"></button>
-        <button class="dugme kisa" data-is="tDuzen" title="Alanları sürükle, büyüt, küçült">Düzeni ayarla</button>
+        <button class="dugme kisa" data-is="tDuzen" title="Düzeni ayarla" aria-label="Düzeni ayarla">${ikon('duzen')}<span>Düzeni ayarla</span></button>
         <button class="kare" data-is="tKisayol" title="Klavye kısayolları (?)" aria-label="Klavye kısayolları">${ikon('klavye')}</button>
         <button class="kare" data-is="temaSec" title="Tema" aria-label="Tema değiştir">${ikon('tema')}</button>
         <button class="kare" data-is="tamEkran" title="Tam ekran (F)" aria-label="Tam ekran">${ikon('tam')}</button>
         <button class="kare" data-is="tCik" title="Panele dön" aria-label="Panele dön">${ikon('cikis')}</button>
       </div></header>
       <div class="duzlem" id="duzlem"><section class="sahne" id="gSoru"><div class="sahne-soru blokli"></div>
-        <aside class="saat" data-blok="saat"><div id="sayac"></div><div class="saat-cubuk"><i></i></div><p class="sure-bitti">Süre bitti</p>
-          <button class="dugme" data-is="tSiklar" id="tSiklar"></button><button class="dugme" data-is="tGorsel" id="tGorsel">Görseli ayarla</button><button class="dugme" data-is="tSureBitir" id="tSureBitir">Süreyi bitir</button><button class="dugme" data-is="tBastan">Süreyi baştan al</button></aside></section>
+        <aside class="saat" data-blok="saat"><div id="sayac"></div><div class="saat-cubuk"><i></i></div><p class="sure-bitti">Süre bitti</p><p class="gelen-tel" id="tGelen" hidden></p>
+          <button class="dugme" data-is="tSiklar" id="tSiklar"></button><button class="dugme" data-is="tTel" id="tTel" hidden>Telefon cevapları</button><button class="dugme" data-is="tGorsel" id="tGorsel">Görseli ayarla</button><button class="dugme" data-is="tSureBitir" id="tSureBitir">Süreyi bitir</button><button class="dugme" data-is="tBastan">Süreyi baştan al</button></aside></section>
       <section class="diger" id="gDiger" data-blok="liste" hidden></section>
       <section class="kumanda adimlar" data-blok="kumanda">
         <button class="kare" data-is="tOnceki" aria-label="Önceki soru" title="Önceki soru">${ikon('sol')}</button>
@@ -55,7 +57,7 @@ const Tahta = {
       'tahta', () => { this.dur(); window.removeEventListener('resize', this.boy); ekraniAcikTut(false); });
     this.boy = () => { Duzen.uygula(); if (this.y.gorunum !== 'soru') return; if ($('.soru-metin')?.offsetParent) sigdir($('.soru-metin')); const k = $('[data-blok=siklar]'); if (k && $('.ozel')) sigdirSik(k); };
     window.addEventListener('resize', this.boy); ekraniAcikTut(true); document.fonts?.ready.then(this.boy);
-    this.ciz();
+    this.ciz(); if (!Duzen.acik) Telefon.surdur();
   },
   ciz() {
     const y = this.y, q = this.soru(), r = y.asama !== 'gizli' && this.resim(q);
@@ -85,11 +87,13 @@ const Tahta = {
     $('#tGorsel').hidden = !q.resim || y.asama === 'gizli' || y.sayiyor || Duzen.acik;
     $('#tSureBitir').hidden = y.asama === 'gizli' || bitti; $('[data-is=tBastan]').hidden = y.asama !== 'acik' || y.cg || (!y.sayiyor && y.kalan === q.sure);
     $('[data-is=tOnceki]').disabled = !y.i; if ($('#tGeri')) $('#tGeri').disabled = !y.geri.length;
+    if (!Duzen.acik) { Telefon.esle(); Telefon.guncelle(); }
   },
   gorunumCiz() {
     const y = this.y, q = this.soru(), d = $('#gDiger'), g = y.gorunum;
-    $('#gSoru').hidden = g !== 'soru'; d.hidden = g === 'soru'; const gz = Depo.ayar.puanGizli; $('.takimlar').hidden = (g !== 'soru' && !Duzen.ozelMi()) || (gz && !Duzen.acik); if ($('#tPuanGoster')) $('#tPuanGoster').textContent = gz ? 'Puanları göster' : 'Puanları gizle'; d.className = 'diger g-' + g; $('#bildirim').classList.remove('acik');
+    $('#gSoru').hidden = g !== 'soru'; d.hidden = g === 'soru'; const gz = Depo.ayar.puanGizli; $('.takimlar').hidden = (g !== 'soru' && !Duzen.ozelMi()) || (gz && !Duzen.acik); if ($('#tPuanGoster')) { const w = gz ? 'Puanları göster' : 'Puanları gizle'; $('#tPuanGoster').innerHTML = `${ikon('goz')}<span>${w}</span>`; $('#tPuanGoster').setAttribute('aria-label', w); $('#tPuanGoster').title = w + ' (G)'; } d.className = 'diger g-' + g; $('#bildirim').classList.remove('acik');
     if (g === 'soru') return this.boy(); Duzen.uygula();
+    if (g === 'karekod') return Telefon.karekodCiz(); if (g === 'telefon') return Telefon.sonucCiz();
     if (g === 'sira') {
       const l = this.siralama(), ust = l[0]?.puan || 1;
       d.innerHTML = `<h2>Puan sıralaması</h2><ol class="sira ${l.length > 6 ? 'cift' : ''}">${l.map(o => `<li><b>${o.sira}</b><span>${esc(o.ad)}</span><i style="--w:${o.puan / ust * 100}%"></i><strong>${o.puan} puan</strong></li>`).join('')}</ol>`; return;
@@ -125,7 +129,7 @@ const Tahta = {
     Object.assign(y, { i, asama: v ? 'acik' : 'gizli', gorunum: 'soru', cg: v, sg: v, kalan: v ? 0 : y.sorular[i].sure, siklar: false }); this.kaydet(); this.ciz(); },
   asil() {
     const y = this.y;
-    if (y.asama === 'gizli') { y.asama = 'acik'; y.gorunum = 'soru'; this.kaydet(); return this.ciz(); }
+    if (y.asama === 'gizli') { Telefon.yeniTur(); y.asama = 'acik'; y.gorunum = 'soru'; this.kaydet(); return this.ciz(); }
     if (y.kalan <= 0 || y.cg) return;
     if (y.gorunum !== 'soru') { y.gorunum = 'soru'; this.gorunumCiz(); }
     y.sayiyor ? this.dur() : this.say(); this.dugmeler();
@@ -140,7 +144,7 @@ const Tahta = {
     if (y.i < y.sorular.length - 1) return this.git(y.i + 1); this.bitirSor();
   },
   async bitirSor() { if (await sor('Yarışmayı bitir', 'Sonuçlar açıklanacak ve Sonuçlar bölümüne kaydedilecek.', 'Bitir')) this.bitir(); },
-  bitir() { this.dur(); const k = this.kayit(); Depo.gecmiseEkle(k); this.y = null; Depo.yaz('aktif', null); sonucEkrani(k); },
+  bitir() { this.dur(); const k = this.kayit(); Depo.gecmiseEkle(k); const c = Telefon.acik(); if (c) { Canli.y.evre = 'son'; Canli.kaydet(); Canli.yayinla(); } this.y = null; Depo.yaz('aktif', null); sonucEkrani(k, c); },
   puanla(tid, v) {
     if (this.y.gorunum !== 'al') return bildir('Puan vermek için “Sınıfların cevapları”nı aç.');
     const y = this.y, q = this.soru(), p = y.puan[tid] = y.puan[tid] || {}, t = y.takimlar.find(x => x.id === tid), once = p[q.id] || null, yeni = once === v ? null : v;
@@ -158,7 +162,7 @@ const Tahta = {
     bildir(`${t.ad}, ${n + 1}. soru geri alındı`);
   },
   kisayol() {
-    pencere('Klavye kısayolları', `<dl class="kisayollar">${[['Boşluk', 'Sıradaki adım (renkli düğme)'], ['C', 'Doğru cevabı göster / gizle'], ['A', 'Sınıfların cevaplarını aç / kapat'], ['1 – 9', 'Cevaplar açıkken o sınıfa doğru ver'], ['Shift + 1 – 9', 'Cevaplar açıkken o sınıfa yanlış ver'], ['P', 'Puan sıralamasını aç / kapat'], ['Z', 'Son puanı geri al'], ['S', 'Şıkları göster / gizle'], ['← →', 'Önceki / sonraki soru'], ['G', 'Alttaki sınıf puanlarını gizle / göster'], ['+ −', 'Soru yazısını büyüt / küçült'], ['F', 'Tam ekran']].map(([a, b]) => `<dt><kbd>${a}</kbd></dt><dd>${b}</dd>`).join('')}</dl>`);
+    pencere('Klavye kısayolları', `<dl class="kisayollar">${[['Boşluk', 'Sıradaki adım (renkli düğme)'], ['C', 'Doğru cevabı göster / gizle'], ['A', 'Sınıfların cevaplarını aç / kapat'], ['1 – 9', 'Cevaplar açıkken o sınıfa doğru ver'], ['Shift + 1 – 9', 'Cevaplar açıkken o sınıfa yanlış ver'], ['P', 'Puan sıralamasını aç / kapat'], ['K', 'Karekodu aç / kapat'], ['T', 'Telefonları durdur / aç'], ['Z', 'Son puanı geri al'], ['S', 'Şıkları göster / gizle'], ['← →', 'Önceki / sonraki soru'], ['G', 'Alttaki sınıf puanlarını gizle / göster'], ['+ −', 'Soru yazısını büyüt / küçült'], ['F', 'Tam ekran']].map(([a, b]) => `<dt><kbd>${a}</kbd></dt><dd>${b}</dd>`).join('')}</dl>`);
   },
   tus(e) {
     if (Duzen.acik) return;
@@ -166,7 +170,7 @@ const Tahta = {
     if (m && !e.ctrlKey && !e.altKey) { const t = this.y.takimlar[m[2] - 1]; if (t) { e.preventDefault(); this.puanla(t.id, e.shiftKey ? 'y' : 'd'); } return; }
     const k = e.key.toLocaleLowerCase('tr');
     if (e.ctrlKey || e.metaKey) { if (k === 'z') { e.preventDefault(); this.geriAl(); } return; }
-    const is = { ' ': () => this.bosluk(), a: () => this.al(), z: () => this.geriAl(), c: () => this.cevap(), s: () => Eylem.tSiklar(), arrowleft: () => this.git(this.y.i - 1), arrowright: () => this.sonraki(), pagedown: () => this.sonraki(), pageup: () => this.git(this.y.i - 1), p: () => this.gorunum('sira'), f: tamEkran, g: () => Eylem.tPuanGoster(), '?': () => this.kisayol(), '+': () => this.yazi(.1), '-': () => this.yazi(-.1) }[k];
+    const is = { ' ': () => this.bosluk(), a: () => this.al(), z: () => this.geriAl(), c: () => this.cevap(), s: () => Eylem.tSiklar(), arrowleft: () => this.git(this.y.i - 1), arrowright: () => this.sonraki(), pagedown: () => this.sonraki(), pageup: () => this.git(this.y.i - 1), p: () => this.gorunum('sira'), k: () => this.gorunum('karekod'), t: () => Eylem.tTelDur(), f: tamEkran, g: () => Eylem.tPuanGoster(), '?': () => this.kisayol(), '+': () => this.yazi(.1), '-': () => this.yazi(-.1) }[k];
     if (is) { e.preventDefault(); document.activeElement?.blur(); is(); }
   },
   yazi(d) { yaziCarpan = sinirla(yaziCarpan + d, .4, 1.6); this.boy(); }
@@ -174,14 +178,20 @@ const Tahta = {
 Object.assign(Eylem, {
   tAsil: () => Tahta.asil(), tCevap: () => Tahta.cevap(), tSonraki: () => Tahta.sonraki(), tOnceki: () => Tahta.git(Tahta.y.i - 1), tGit: el => Tahta.git(+el.dataset.i),
   tSiklar() { const y = Tahta.y; if (y.asama !== 'acik' || !Tahta.soru().siklar.length) return; y.siklar = !y.siklar; Tahta.kaydet(); Tahta.ciz(); },
-  tBastan() { Tahta.dur(); Tahta.y.kalan = Tahta.soru().sure; Tahta.kaydet(); Tahta.saatCiz(); Tahta.dugmeler(); },
+  tBastan() { Tahta.dur(); Telefon.yeniTur(); Tahta.y.kalan = Tahta.soru().sure; Tahta.kaydet(); Tahta.saatCiz(); Tahta.dugmeler(); },
   tPuan: el => Tahta.puanla(el.closest('[data-id]').dataset.id, el.dataset.v), tGeri: () => Tahta.geriAl(), tSira: () => Tahta.gorunum('sira'), tAl: () => Tahta.al(), tSureBitir: () => Tahta.sureBitir(), tKisayol: () => Tahta.kisayol(), tCik: () => Panel.ac('yarisma'), tamEkran, tDuzen: () => Duzen.ac(),
   tPuanGoster() { Depo.ayarla({ puanGizli: !Depo.ayar.puanGizli }); Tahta.gorunumCiz(); }
 });
 
 const siralamaTablosu = l => `<table class="tablo"><thead><tr><th>Sıra</th><th>Ad</th><th class="sayi">Doğru</th><th class="sayi">Yanlış</th><th class="sayi">Puan</th></tr></thead><tbody>${l.map(o => `<tr class="s${o.sira}"><td><b>${o.sira}</b></td><td>${esc(o.ad)}</td><td class="sayi">${o.dogru}</td><td class="sayi">${o.yanlis}</td><td class="sayi"><b>${o.puan}</b></td></tr>`).join('')}</tbody></table>`;
-function sonucEkrani(k) {
+/* canli: telefonlar hâlâ bağlıysa sıralama açılınca onlara da gider */
+function sonucEkrani(k, canli) {
+  $('#bildirim').classList.remove('acik');
+  const t = k.telefon?.siralama?.length ? k.telefon : null;
   ekran(`<div class="sonuc"><h1>${k.sinif}. sınıf sonuçları</h1>${kursu(k.siralama)}${siralamaTablosu(k.siralama)}
-    <div class="dugmeler orta"><button class="dugme" id="sx">Excel olarak indir</button><button class="dugme" data-is="tamEkran">Tam ekran</button><button class="dugme ana" data-is="panelSonuc">Panele dön</button></div></div>`, 'sonuc-sayfa');
+    <div class="dugmeler orta">${t ? '<button class="dugme" id="st"></button>' : ''}<button class="dugme" id="sx">Excel olarak indir</button><button class="dugme" data-is="tamEkran">Tam ekran</button><button class="dugme ana" id="sp">Panele dön</button></div>${t ? '<section class="tel-sonuc" id="tb" hidden></section>' : ''}</div>`, 'sonuc-sayfa');
   $('#sx').onclick = () => Excel.sonucYaz(k); setTimeout(() => Ses.alkis(), 2200);
+  $('#sp').onclick = async () => { if (canli && Canli.y?.tahta) await Canli.kapat(true); Panel.ac('sonuclar'); };
+  if (!t) return; const d = $('#st'), b = $('#tb'), yaz = () => d.textContent = b.hidden ? 'Telefon sıralamasını göster' : 'Telefon sıralamasını gizle'; yaz();
+  d.onclick = () => { b.hidden = !b.hidden; b.innerHTML = b.hidden ? '' : Telefon.bolum(t); yaz(); if (!b.hidden) { b.scrollIntoView({ behavior: 'smooth' }); setTimeout(() => Ses.alkis(), 2200); } if (canli && Canli.b) { Canli.y.evre = b.hidden ? 'son' : 'bitti'; Canli.yayinla(); } };
 }

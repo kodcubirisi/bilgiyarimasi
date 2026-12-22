@@ -100,8 +100,11 @@ const Excel = {
   sorulariYaz(s, l) { this.yaz(`sorular-${s}-sinif-${tarihDosya()}.xlsx`, [{ ad: 'Sorular', gen: this.GEN, satirlar: [this.BASLIK, ...l.map(q => [q.ders, q.metin, ...[0, 1, 2, 3].map(i => q.siklar[i] || ''), q.siklar.length ? 'ABCD'[q.dogru] : q.kabul.join('; '), q.sure, q.puan, q.yedek ? 'Evet' : ''])] }]); },
   sonucYaz(k) {
     const t = k.tablo;
+    const tel = k.telefon, sn = ms => Math.round(ms / 100) / 10, ek = !tel ? [] : [
+      { ad: 'Telefon sıralaması', gen: [8, 28, 10, 10, 24], satirlar: [['Sıra', 'Ad', 'Doğru', 'Yanlış', 'Doğruların süresi (sn)'], ...tel.siralama.map(o => [o.sira, o.ad, o.dogru, o.yanlis, sn(o.ms)])] },
+      { ad: 'Telefon soru soru', gen: [26, ...t.sorular.map(() => 17)], satirlar: [['Ad', ...t.sorular.map((_, i) => `Soru ${i + 1}`)], ...tel.satirlar.map(s => [s.ad, ...s.h.map(h => h ? `${h[0] === 'D' ? 'Doğru' : 'Yanlış'}, ${h.slice(2)} sn` : '-')])] }];
     this.yaz(`sonuc-${k.sinif}-sinif-${tarihDosya()}.xlsx`, [
       { ad: 'Sıralama', gen: [8, 30, 12, 10, 10], satirlar: [['Sıra', 'Ad', 'Puan', 'Doğru', 'Yanlış'], ...k.siralama.map(o => [o.sira, o.ad, o.puan, o.dogru, o.yanlis])] },
-      { ad: 'Soru soru', gen: [6, 50, 24, ...t.satirlar.map(() => 14)], satirlar: [['No', 'Soru', 'Doğru cevap', ...t.satirlar.map(s => s.ad)], ...t.sorular.map((q, i) => [i + 1, q.metin, q.cevap, ...t.satirlar.map(s => s.h[i] || '-')])] }]);
+      { ad: 'Soru soru', gen: [6, 50, 24, ...t.satirlar.map(() => 14)], satirlar: [['No', 'Soru', 'Doğru cevap', ...t.satirlar.map(s => s.ad)], ...t.sorular.map((q, i) => [i + 1, q.metin, q.cevap, ...t.satirlar.map(s => s.h[i] || '-')])] }, ...ek]);
   }
 };

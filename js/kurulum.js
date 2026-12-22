@@ -44,7 +44,7 @@ Panel.kurulum = function () {
       <li>Sınama geçince ayar dosyasını indir.<button class="dugme" data-is="kIndir">firebase-ayar.js indir</button></li>
       <li>GitHub’daki deponda <b>js</b> klasörünü aç, <b>Add file</b>, <b>Upload files</b>. İndirdiğin <code>firebase-ayar.js</code> dosyasını sürükle, <b>Commit changes</b>. Eskisinin yerine geçer. Telefonlar ayarı buradan okur.</li>
       <li>Birkaç dakika bekle, sonra kontrol et.<button class="dugme" data-is="kGit">GitHub’daki ayarı kontrol et</button><div id="kG" class="sinama" role="status"></div></li>
-      <li><b>Yarışma</b> bölümünde Bağlantı olarak <b>Firebase</b> seçili gelir. <b>Karekodu göster</b>e bas ve bir telefonla dene.</li></ol></section></div>`;
+      <li><b>Yarışma</b> bölümünde Bağlantı olarak <b>Firebase</b> seçili gelir. <b>Yarışmayı aç</b>a bas, çıkan karekodu bir telefonla dene.</li></ol></section></div>`;
   $('#kA').onchange = e => { const v = adresDuzelt(e.target.value); if (!v) return bildir('Adres https:// ile başlamalı.'); e.target.value = v; Depo.ayarla({ adres: v }); bildir('Adres kaydedildi'); };
   $('#kC').oninput = () => { const v = Kurulum.coz($('#kC').value); if (v.databaseURL && !$('#kD').value) $('#kD').value = v.databaseURL; };
 };

@@ -23,6 +23,8 @@ const Baglanti = {
   async sunucu_f({ kod, mesaj, hal }) {
     const { uid, db, simdi } = await this.fb(); db.goOnline(); const oda = db.ref('odalar/' + kod), onceki = {};
     try { await Promise.race([oda.child('sahip').set(uid), new Promise((_, r) => setTimeout(() => r(new Error('zaman aşımı')), 15000))]); } catch (e) { throw /permission/i.test(e.message + e.code) ? new Error('dolu') : e; }
+    for (const e of Depo.oku('eskiOda', [])) if (e !== kod) for (const y of ['durum', 'gelen', 'ozel', 'sahip']) db.ref(`odalar/${e}/${y}`).remove().catch(() => { });
+    Depo.yaz('eskiOda', null);
     const gelen = oda.child('gelen'), info = db.ref('.info/connected');
     const al = s => Object.entries(s.val() || {}).sort((a, b) => a[0] < b[0] ? 1 : -1).forEach(([t, v]) => { const a = s.key + t; if (onceki[a] !== v) { onceki[a] = v; try { mesaj(s.key, JSON.parse(v)); } catch (e) { console.warn(e); } } });
     gelen.on('child_added', al); gelen.on('child_changed', al); info.on('value', s => hal(!!s.val()));

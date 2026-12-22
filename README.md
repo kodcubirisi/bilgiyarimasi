@@ -3,7 +3,8 @@
 Çavuşoğlu İsmail Yeşilyurt İmam Hatip Ortaokulu için iki yarışma tek uygulamada:
 
 - **Tahta yarışması:** Sınıflar akıllı tahtada yarışır. Her soruda sıra: soru ve süre, doğru cevap, sınıfların cevapları, puan sıralaması, sonraki soru.
-- **Canlı yarışma:** Öğrenciler QR kodla katılır, telefondan aynı anda cevaplar, doğruluk ve hıza göre sıralanır.
+- **Telefonla katılım:** İzleyenler karekodla girip aynı soruları cevaplar. Süreyi ve sınıf puanını etkilemez. Doğru sayısı ve süreye göre ayrı sıralanır; sonunda istersen gösterilir. **Telefonları durdur** ile istediğin an yalnız telefonları kapatıp yeniden açabilirsin.
+- **Yalnız telefonla yarışma:** Sınıfsız, herkes kendi adına.
 
 ## Bilgisayarda internetsiz kullanım
 
@@ -44,6 +45,8 @@ Her görselin yeri, eni ve boyu soru penceresindeki **Tahtada görünüm** böl�
 | 1 – 9 | Cevaplar açıkken o sınıfa doğru |
 | Shift + 1 – 9 | Cevaplar açıkken o sınıfa yanlış |
 | P | Puan sıralamasını aç / kapat |
+| K | Karekodu aç / kapat |
+| T | Yalnız telefonları durdur / aç |
 | Z | Son puanı geri al |
 | G | Alttaki sınıf puanlarını gizle / göster |
 | S | Şıkları göster / gizle |
@@ -80,6 +83,12 @@ Aynı adımlar uygulamada **Karekod kurulumu** bölümünde de var; oradaki **Ba
 Ücretsiz planda aynı anda en fazla 100 cihaz bağlanabilir. **En fazla kişi** ayarı bu yüzden 90 gelir: kalan yerler öğretmen ekranı ve bağlantısı kopanlar içindir. Oda dolunca yeni gelen “Oda dolu” yazısını görür ve bağlantısı kapanır. Firebase kurmadan **Hızlı bağlantı** da denenebilir, ama bazı okul ağları engelleyebilir.
 Oda, öğretmen "Odayı kapat" dediğinde Firebase'den silinir. Öğrencilerden soyadı yerine ad ve sınıf istemeni öneririz.
 
+## Telefon sonuçları
+
+Her kişinin her soruda doğru ya da yanlış cevabı ve kaç saniyede verdiği öğretmenin tarayıcısında, **Sonuçlar** bölümünde saklanır ve Excel'e iki ayrı sayfa olarak yazılır. Firebase yalnız yarışma sırasında aracıdır, oda kapanınca silinir. Bu özellik için Firebase kurallarında değişiklik gerekmez.
+
+`js/firebase-ayar.js` bu okulun Firebase ayarını içerir. Başka bir okul kendi ayarını koymalıdır.
+
 ## Kayıtlar
 
 Sorular, şubeler, sonuçlar ve yarım kalan yarışma tarayıcıda saklanır ve her işlemde yazılır. Başka bilgisayara geçerken **Ayarlar > Yedek indir** ile taşı.
@@ -89,7 +98,7 @@ Sorular, şubeler, sonuçlar ve yarım kalan yarışma tarayıcıda saklanır ve
 ```
 index.html
 css/        stil.css, temalar.css (10 tema), yazi-tipleri.css
-js/         sorular.js (hazır sorular), firebase-ayar.js, tahta.js, gorsel.js, duzen.js, kurulum.js, matematik.js, canli.js,
+js/         sorular.js (hazır sorular), firebase-ayar.js, tahta.js, telefon.js, gorsel.js, duzen.js, kurulum.js, matematik.js, canli.js,
             katilim.js (telefon), panel.js, depo.js, excel.js, baglanti.js,
             yardimci.js, uygulama.js
 kutuphane/  dış kütüphaneler, internet gerekmesin diye klasörde

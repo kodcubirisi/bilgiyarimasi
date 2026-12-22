@@ -14,6 +14,7 @@ const IKON = {
   sol: '<path d="M15 5l-7 7 7 7"/>', sag: '<path d="M9 5l7 7-7 7"/>',
   yukari: '<path d="M5 15l7-7 7 7"/>', asagi: '<path d="M5 9l7 7 7-7"/>',
   tablo: '<path d="M5 20V10M12 20V4M19 20v-7"/>', klavye: '<path d="M3 7h18v11H3zM7 11h.01M11 11h.01M15 11h.01M8 15h8"/>',
+  telefon: '<path d="M7 3h10v18H7zM11 18h2"/>', telefonYok: '<path d="M7 7v14h10v-4M9 3h8v8M11 18h2M4 4l16 16"/>',
   goz: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z"/>', duzen: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
   cikis: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>', tema: '<path d="M12 3a9 9 0 100 18c2 0 2-2 1-3s0-3 2-3h3c2 0 3-1 3-3 0-5-4-9-9-9zM8 9h.01M13 7h.01M7 14h.01"/>',
   ses: '<path d="M4 10v4h4l5 4V6l-5 4zM17 9a4 4 0 010 6"/>', sessiz: '<path d="M4 10v4h4l5 4V6l-5 4zM17 9l5 6M22 9l-5 6"/>',
@@ -170,10 +171,10 @@ async function ekraniAcikTut(ac) { try { if (ac) _uyanik = await navigator.wakeL
 function tamEkran() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => bildir('Bu tarayıcı tam ekrana izin vermedi. F11 tuşunu dene.')); }
 
 /* Kürsü: üçüncü, ikinci, birinci sırayla açılır */
-function kursu(sirali) {
+function kursu(sirali, etiket = o => o.puan + ' puan') {
   const ilk = sirali.filter(o => o.sira <= 3 && o.puan > 0).slice(0, 3);
   if (!ilk.length) return '';
   const yer = [ilk[1], ilk[0], ilk[2]];
-  return `<div class="kursu">${yer.map((o, i) => o ? `<div class="basamak b${o.sira}" style="--g:${[1.1, 2.2, 0][i]}s;grid-column:${i + 1}"><strong>${esc(o.ad)}</strong><span class="kaide"><i>${o.sira}</i><span>${o.puan} puan</span></span></div>` : '').join('')}</div>`;
+  return `<div class="kursu">${yer.map((o, i) => o ? `<div class="basamak b${o.sira}" style="--g:${[1.1, 2.2, 0][i]}s;grid-column:${i + 1}"><strong>${esc(o.ad)}</strong><span class="kaide"><i>${o.sira}</i><span>${etiket(o)}</span></span></div>` : '').join('')}</div>`;
 }
 const siraVer = (liste, esit) => liste.map((o, i, d) => { o.sira = i && esit(d[i - 1], o) ? d[i - 1].sira : i + 1; return o; });
