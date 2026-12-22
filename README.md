@@ -68,7 +68,7 @@ Aynı adımlar uygulamada **Karekod kurulumu** bölümünde de var; oradaki **Ba
 
 **Firebase**
 
-4. <https://console.firebase.google.com>: **Create a project**. Gemini ve Analytics kapalı olabilir. Ücretsiz Spark planı yeter.
+4. <https://console.firebase.google.com>: **Create a project**. Gemini ve Analytics kapalı olabilir. Ücretsiz Spark planı yeter. Proje sınırına ulaştıysan kullanmadığın eski bir projeyi kullan; silinen proje 30 gün daha sınırdan sayılır.
 5. **Databases & Storage > Realtime Database > Create database**. Konum **Belgium (europe-west1)**, **Locked mode**. Firestore değil.
 6. **Rules** sekmesi: her şeyi sil, `firebase-kurallar.json` içeriğini yapıştır, **Publish**.
 7. **Security > Authentication > Get started > Sign-in method > Anonymous > Enable > Save**.
@@ -77,7 +77,7 @@ Aynı adımlar uygulamada **Karekod kurulumu** bölümünde de var; oradaki **Ba
 10. **Bağlantıyı sına**, geçince **firebase-ayar.js indir**.
 11. GitHub'da `js` klasörüne gir, **Add file > Upload files** ile bu dosyayı yükle, **Commit changes**.
 
-Ücretsiz planda aynı anda en fazla 100 cihaz bağlanabilir. Firebase kurmadan **Hızlı bağlantı** da denenebilir, ama bazı okul ağları engelleyebilir.
+Ücretsiz planda aynı anda en fazla 100 cihaz bağlanabilir. **En fazla kişi** ayarı bu yüzden 90 gelir: kalan yerler öğretmen ekranı ve bağlantısı kopanlar içindir. Oda dolunca yeni gelen “Oda dolu” yazısını görür ve bağlantısı kapanır. Firebase kurmadan **Hızlı bağlantı** da denenebilir, ama bazı okul ağları engelleyebilir.
 Oda, öğretmen "Odayı kapat" dediğinde Firebase'den silinir. Öğrencilerden soyadı yerine ad ve sınıf istemeni öneririz.
 
 ## Kayıtlar

@@ -21,21 +21,22 @@ const Baglanti = {
     return this._fb;
   },
   async sunucu_f({ kod, mesaj, hal }) {
-    const { uid, db, simdi } = await this.fb(), oda = db.ref('odalar/' + kod), onceki = {};
+    const { uid, db, simdi } = await this.fb(); db.goOnline(); const oda = db.ref('odalar/' + kod), onceki = {};
     try { await Promise.race([oda.child('sahip').set(uid), new Promise((_, r) => setTimeout(() => r(new Error('zaman aşımı')), 15000))]); } catch (e) { throw /permission/i.test(e.message + e.code) ? new Error('dolu') : e; }
     const gelen = oda.child('gelen'), info = db.ref('.info/connected');
     const al = s => Object.entries(s.val() || {}).sort((a, b) => a[0] < b[0] ? 1 : -1).forEach(([t, v]) => { const a = s.key + t; if (onceki[a] !== v) { onceki[a] = v; try { mesaj(s.key, JSON.parse(v)); } catch (e) { console.warn(e); } } });
     gelen.on('child_added', al); gelen.on('child_changed', al); info.on('value', s => hal(!!s.val()));
     const hata = e => { console.warn(e); hal(false); };
     return {
-      simdi, yayin: d => { oda.child('durum').set(JSON.stringify(d)).catch(hata); }, gonder: (k, m) => { oda.child('ozel/' + k).set(JSON.stringify({ ...m, n: Math.random() })).catch(hata); }, kop() { },
+      simdi, yayin: d => { oda.child('durum').set(JSON.stringify(d)).catch(hata); }, gonder: (k, m) => { oda.child('ozel/' + k).set(JSON.stringify({ ...m, r: Math.random() })).catch(hata); }, kop() { },
       async kapat() { gelen.off(); info.off(); for (const y of ['durum', 'gelen', 'ozel', 'sahip']) await oda.child(y).remove().catch(() => { }); }
     };
   },
   async istemci_f({ kod, durum, mesaj, hal, yok }) {
-    const { uid, db, simdi } = await this.fb(), oda = db.ref('odalar/' + kod), d = oda.child('durum'), z = oda.child('ozel/' + uid), info = db.ref('.info/connected');
+    const { uid, db, simdi } = await this.fb(); try { [localStorage, sessionStorage].forEach(d => d.removeItem('firebase:previous_websocket_failure')); } catch { } /* kısa süren önceki bağlantı yüzünden yavaş yola düşmesin */
+    db.goOnline(); const oda = db.ref('odalar/' + kod), d = oda.child('durum'), z = oda.child('ozel/' + uid), info = db.ref('.info/connected');
     d.on('value', s => s.val() ? durum(JSON.parse(s.val())) : yok()); z.on('value', s => s.val() && mesaj(JSON.parse(s.val()))); info.on('value', s => hal(!!s.val()));
-    return { simdi, gonder: m => { oda.child(`gelen/${uid}/${m.t}`).set(JSON.stringify({ ...m, n: Math.random() })).catch(console.warn); }, kapat() { d.off(); z.off(); info.off(); } };
+    return { simdi, gonder: m => { oda.child(`gelen/${uid}/${m.t}`).set(JSON.stringify({ ...m, r: Math.random() })).catch(console.warn); }, kapat() { d.off(); z.off(); info.off(); db.goOffline(); } }; /* bağlantı yeri boşalır */
   },
 
   /* --- Hızlı bağlantı --- */

@@ -10,7 +10,7 @@ const Canli = {
     if (a.karisik) l.sort(() => Math.random() - .5);
     l = l.slice(0, a.adet || l.length).map(q => ({ ...q, sure: a.sure || q.sure, resim: q.resim }));
     if (this.y) await this.kapat(true);
-    this.y = { id: yeniId(), kod: '', mod: a.mod, sinif: a.sinif, bas: Date.now(), sorular: l, i: -1, evre: 'lobi', oyuncular: {}, no: 0, kilit: false, otomatik: a.otomatik, yasak: [] };
+    this.y = { id: yeniId(), kod: '', mod: a.mod, sinif: a.sinif, bas: Date.now(), sorular: l, i: -1, evre: 'lobi', oyuncular: {}, no: 0, kilit: false, sinir: a.sinir || 90, otomatik: a.otomatik, yasak: [] };
     this.ac(false);
   },
   async baglan(devam) {
@@ -47,15 +47,16 @@ const Canli = {
   mesaj(k, m) {
     const y = this.y; let o = Object.values(y.oyuncular).find(x => x.k === k);
     if (m.t === 'katil') {
-      if (y.yasak.includes(k)) return this.b.gonder(k, { t: 'red', n: 'Öğretmen seni odadan çıkardı.' });
+      const yanit = v => this.b.gonder(k, { ...v, kn: String(m.kn || '').slice(0, 40) });
+      if (y.yasak.includes(k)) return yanit({ t: 'red', n: 'Öğretmen seni odadan çıkardı.' });
       if (!o) {
-        if (y.kilit || y.evre === 'bitti') return this.b.gonder(k, { t: 'red', n: 'Oda yeni katılıma kapalı.' });
-        let ad = String(m.ad || '').replace(/\s+/g, ' ').trim().slice(0, 20); if (ad.length < 2) return this.b.gonder(k, { t: 'red', n: 'Adın en az 2 harf olmalı.' });
+        const kapali = this.kapaliMi(); if (kapali) return yanit({ t: 'red', kes: 1, b: kapali[0], n: kapali[1] });
+        let ad = String(m.ad || '').replace(/\s+/g, ' ').trim().slice(0, 20); if (ad.length < 2) return yanit({ t: 'red', n: 'Adın en az 2 harf olmalı.' });
         const var_ = new Set(this.liste().map(x => x.ad.toLocaleLowerCase('tr'))), kok = ad; for (let n = 2; var_.has(ad.toLocaleLowerCase('tr')); n++) ad = `${kok} ${n}`;
-        o = y.oyuncular['o' + ++y.no] = { id: 'o' + y.no, no: y.no, k, ad, top: 0, dogru: 0, ms: 0, c: {} }; this.kaydet(); Ses.katildi(); this.lobiCiz();
+        o = y.oyuncular['o' + ++y.no] = { id: 'o' + y.no, no: y.no, k, ad, top: 0, dogru: 0, ms: 0, c: {} }; this.kaydet(); Ses.katildi(); this.lobiCiz(); if (this.liste().length === y.sinir) bildir(`Oda doldu: ${y.sinir} kişi`);
         if (y.evre !== 'lobi') this.sayacCiz();
       }
-      return this.b.gonder(k, { t: 'hosgeldin', id: o.id, ad: o.ad, top: o.top, c: o.c[y.i] ? y.i : -1, ben: k });
+      return yanit({ t: 'hosgeldin', id: o.id, ad: o.ad, top: o.top, c: o.c[y.i] ? y.i : -1, ben: k });
     }
     if (m.t === 'cevap' && o) {
       if (o.c[m.s]) return this.b.gonder(k, { t: 'alindi', s: m.s });
@@ -67,6 +68,8 @@ const Canli = {
       if (this.liste().every(x => x.c[y.i])) { clearTimeout(this.oto); this.oto = setTimeout(() => y.evre === 'soru' && this.goster(), 700); }
     }
   },
+  /* Yeni katılıma kapalıysa telefona gösterilecek [başlık, açıklama] */
+  kapaliMi() { const y = this.y; return y.evre === 'bitti' ? ['Yarışma bitti', 'Bu yarışma sona erdi.'] : y.kilit ? ['Giriş kapalı', 'Öğretmen yeni girişleri kapattı.'] : this.liste().length >= (y.sinir || 90) ? ['Oda dolu', `Bu yarışma ${y.sinir || 90} kişilik ve yer kalmadı. Bir arkadaşının telefonundan birlikte yarışabilirsin.`] : null; },
   yayinla() {
     const y = this.y, q = this.soru(), d = { evre: y.evre, tema: Depo.ayar.tema, okul: Depo.ayar.okul, sinif: y.sinif, i: y.i, n: y.sorular.length };
     if (q && (y.evre === 'hazir' || y.evre === 'soru')) { d.bitis = y.bitis; d.ders = q.ders; d.sure = q.sure; }
@@ -123,7 +126,7 @@ const Canli = {
   qr(m) { const q = qrcode(0, 'M'); q.addData(m); q.make(); return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true, alt: 'Katılım QR kodu' }); },
   lobiCiz() {
     const u = $('#kisiler'); if (!u) return; const l = this.liste();
-    $('#kisiSay').textContent = l.length ? `${l.length} kişi katıldı` : 'Öğrenciler bekleniyor'; $('#cBasla').disabled = !l.length; $('#kilit').innerHTML = ikon('kilit') + (this.y.kilit ? 'Girişi aç' : 'Girişi kapat');
+    $('#kisiSay').textContent = l.length ? `${l.length} / ${this.y.sinir || 90} kişi${l.length >= (this.y.sinir || 90) ? ', oda dolu' : ''}` : 'Öğrenciler bekleniyor'; $('#cBasla').disabled = !l.length; $('#kilit').innerHTML = ikon('kilit') + (this.y.kilit ? 'Girişi aç' : 'Girişi kapat');
     u.innerHTML = l.map(o => `<li><button data-is="cCikar" data-id="${o.id}" title="Odadan çıkar">${esc(o.ad)}${ikon('carpi')}</button></li>`).join('');
   },
   sayacCiz() { const g = $('#gelen'); if (g) g.textContent = `${this.liste().filter(o => o.c[this.y.i]).length} / ${this.liste().length}`; },
